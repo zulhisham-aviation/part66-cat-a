@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Part 66 Cat A Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<style>
+.wrap{max-width:1280px}
+.login{max-width:420px;margin:8vh auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;display:grid;gap:14px}
+.head{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.head h1{font-size:clamp(24px,3.4vw,34px)}
+.head .grow{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .n{font:800 clamp(26px,3.4vw,36px)/1 "Inter Tight",sans-serif;color:var(--blue-d);margin-top:6px}
+.kpi .l{font-size:13px;color:var(--mute);font-weight:600}
+.kpi.hl{background:var(--blue);border-color:var(--blue)}.kpi.hl .n,.kpi.hl .l{color:#fff}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.panel h3{font-size:14px;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:13px;margin-bottom:8px}
+.bar .t{height:8px;background:#e9edf3;border-radius:4px;grid-column:1/-1;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.bar b{font-variant-numeric:tabular-nums}
+.months{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:6px}
+.months div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font-size:10px;color:var(--mute)}
+.months i{display:block;width:100%;background:var(--gold);border-radius:3px 3px 0 0;min-height:2px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tools input{flex:1 1 240px}.tools select{flex:0 1 190px}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid #edf0f3;text-align:left;vertical-align:top}
+th{background:#f3f5f8;font-size:12px;color:var(--mute);position:sticky;top:0;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6f9fd}
+td.nw{white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:#e9edf3}
+.s-New{background:#e3ecfb;color:#163f7a}.s-Approved{background:#dff3e8;color:#1f7a4d}.s-Not{background:#fbe3e1;color:#b3261e}
+.s-Incomplete,.s-KIV{background:#fff1d1;color:#8a5200}.s-Interview,.s-Under{background:#ece6fb;color:#4a2f99}
+.fl{color:var(--warn);font-size:12px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+/* drawer */
+.dim{position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:#fff;z-index:10;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.drawer .dh{position:sticky;top:0;background:var(--blue);color:#fff;padding:16px 20px;display:flex;gap:12px;align-items:center;z-index:1}
+.drawer .dh h2{font-size:20px;flex:1}
+.drawer .dh button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer}
+.dsec{padding:16px 20px;border-bottom:1px solid #edf0f3}
+.dsec h3{font-size:14px;color:var(--blue);margin-bottom:10px;text-transform:uppercase;letter-spacing:.3px}
+dl{display:grid;grid-template-columns:180px minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.secF{background:var(--sand)}
+.secF .grid{gap:12px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kpis,.panels{grid-template-columns:repeat(2,minmax(0,1fr))}dl{grid-template-columns:1fr}dt{font-weight:600;margin-top:6px}.hidem{display:none}}
+@media print{.top,.head,.kpis,.panels,.tools,.tbl,.dim,.drawer .dh button,.secF .btn{display:none!important}.drawer{position:static;width:100%;box-shadow:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><div class="org" id="orgName"></div><div class="sub">Part 66 Cat A Part-Time · Staff dashboard</div></div>
+  <div class="grow"></div>
+  <a class="lnk" href="index.html">Application form</a>
+  <a class="lnk hide" href="#" id="logout">Log out</a>
+</div></header>
+
+<main class="wrap">
+  <form class="login" id="login">
+    <h1 style="font-size:24px">Staff login</h1>
+    <p class="hint" style="margin:0">Enter the staff key from the Apps Script setup.</p>
+    <label class="f">Your name<input id="staffName" required maxlength="60" autocomplete="name"></label>
+    <label class="f">Staff key<input id="staffKey" type="password" required autocomplete="current-password"></label>
+    <button class="btn pri">Open dashboard</button>
+    <p class="err-msg" id="loginErr" role="alert"></p>
+  </form>
+
+  <div id="app" class="hide">
+    <div class="head">
+      <div><h1 id="headline">Applications</h1><div class="ref" id="updated"></div></div>
+      <div class="grow"></div>
+      <button class="btn" id="refresh">Refresh</button>
+      <button class="btn gold" id="export">Export CSV</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="panels">
+      <div class="panel"><h3>By category</h3><div id="pCat"></div></div>
+      <div class="panel"><h3>By status</h3><div id="pStatus"></div></div>
+      <div class="panel"><h3>By state (top 6)</h3><div id="pState"></div></div>
+      <div class="panel"><h3>Applications per month</h3><div class="months" id="pMonth"></div></div>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search name, IC, ref no, company, phone…" aria-label="Search">
+      <select id="fCat" aria-label="Category"></select>
+      <select id="fStatus" aria-label="Status"></select>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Ref no</th><th>Submitted</th><th>Name</th><th class="hidem">IC / Passport</th><th>Cat</th><th class="hidem">ELP</th><th class="hidem">Company</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+</main>
+
+<div class="dim hide" id="dim"></div>
+<aside class="drawer hide" id="drawer" aria-modal="true" role="dialog"></aside>
+
+<script>
+{
+const C = window.APP_CONFIG;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let KEY = "", STAFF = "", DATA = [];
+$("#orgName").textContent = C.ORG_NAME;
+
+const ss = { get: k => { try { return sessionStorage.getItem(k) } catch (e) { return null } },
+             set: (k, v) => { try { sessionStorage.setItem(k, v) } catch (e) {} },
+             del: k => { try { sessionStorage.removeItem(k) } catch (e) {} } };
+
+async function load() {
+  $("#updated").textContent = "Loading…";
+  const url = C.SCRIPT_URL + "?action=list&key=" + encodeURIComponent(KEY);
+  const res = await fetch(url);
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error);
+  DATA = out.rows.sort((a, b) => String(b["Submitted At"]).localeCompare(String(a["Submitted At"])));
+  $("#updated").textContent = "Updated " + new Date().toLocaleString("en-MY") + " · logged in as " + STAFF;
+  render();
+}
+
+$("#login").addEventListener("submit", async e => {
+  e.preventDefault();
+  KEY = $("#staffKey").value.trim(); STAFF = $("#staffName").value.trim();
+  $("#loginErr").textContent = "";
+  if (!C.SCRIPT_URL || C.SCRIPT_URL.startsWith("PASTE")) { $("#loginErr").textContent = "Set SCRIPT_URL in config.js first."; return; }
+  try { await load(); ss.set("p66k", KEY); ss.set("p66n", STAFF); show(); }
+  catch (err) { $("#loginErr").textContent = err.message; }
+});
+function show() { $("#login").classList.add("hide"); $("#app").classList.remove("hide"); $("#logout").classList.remove("hide"); }
+$("#logout").addEventListener("click", e => { e.preventDefault(); ss.del("p66k"); location.reload(); });
+$("#refresh").addEventListener("click", () => load().catch(err => $("#updated").textContent = err.message));
+
+// filters
+$("#fCat").innerHTML = `<option value="">All categories</option>` + Object.keys(window.CATEGORIES).map(k => `<option>${k}</option>`).join("");
+$("#fStatus").innerHTML = `<option value="">All statuses</option>` + window.STATUSES.map(s => `<option>${esc(s)}</option>`).join("");
+["#q", "#fCat", "#fStatus"].forEach(s => $(s).addEventListener("input", renderTable));
+
+function filtered() {
+  const q = $("#q").value.trim().toLowerCase(), c = $("#fCat").value, s = $("#fStatus").value;
+  return DATA.filter(r => (!c || r.Category === c) && (!s || r.Status === s) &&
+    (!q || ["Ref No", "Name", "IC / Passport", "Company", "Phone", "Email"].some(k => String(r[k] || "").toLowerCase().includes(q))));
+}
+const count = (arr, k) => arr.reduce((m, r) => (m[r[k] || "—"] = (m[r[k] || "—"] || 0) + 1, m), {});
+const bars = (obj, order) => {
+  const ent = (order ? order.map(k => [k, obj[k] || 0]) : Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 6));
+  const max = Math.max(1, ...ent.map(e => e[1]));
+  return ent.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><b>${v}</b><div class="t"><i style="width:${(v / max * 100).toFixed(1)}%"></i></div></div>`).join("") || `<p class="hint">No data yet</p>`;
+};
+const pillCls = s => "s-" + String(s || "").split(" ")[0];
+
+function render() {
+  const n = DATA.length, st = count(DATA, "Status");
+  const ym = new Date().toISOString().slice(0, 7);
+  const thisMonth = DATA.filter(r => String(r["Submitted At"]).startsWith(ym)).length;
+  const pending = (st["New"] || 0) + (st["Under Review"] || 0) + (st["Incomplete Documents"] || 0) + (st["Interview"] || 0) + (st["KIV"] || 0);
+  const k = [["Total applications", n, 1], ["This month", thisMonth], ["Pending action", pending], ["Approved", st["Approved"] || 0], ["Not approved", st["Not Approved"] || 0]];
+  $("#kpis").innerHTML = k.map(([l, v, h]) => `<div class="kpi${h ? " hl" : ""}"><div class="l">${l}</div><div class="n">${v}</div></div>`).join("");
+  $("#headline").textContent = n ? `${n} application${n > 1 ? "s" : ""}, ${pending} awaiting action` : "No applications yet";
+  $("#pCat").innerHTML = bars(count(DATA, "Category"), Object.keys(window.CATEGORIES));
+  $("#pStatus").innerHTML = bars(st, window.STATUSES.filter(s => st[s]));
+  $("#pState").innerHTML = bars(count(DATA, "State"));
+  // last 12 months
+  const m = count(DATA.map(r => ({ m: String(r["Submitted At"]).slice(0, 7) })), "m");
+  const months = []; const d = new Date(); d.setDate(1);
+  for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); months.push(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0")); }
+  const mx = Math.max(1, ...months.map(x => m[x] || 0));
+  $("#pMonth").innerHTML = months.map(x => `<div title="${x}: ${m[x] || 0}"><span>${m[x] || ""}</span><i style="height:${((m[x] || 0) / mx * 85).toFixed(0)}%"></i><span>${new Date(x + "-01").toLocaleString("en", { month: "narrow" })}</span></div>`).join("");
+  renderTable();
+}
+
+function renderTable() {
+  const rows = filtered();
+  $("#rows").innerHTML = rows.length ? rows.map(r => `<tr data-ref="${esc(r["Ref No"])}">
+    <td class="nw"><b>${esc(r["Ref No"])}</b></td>
+    <td class="nw">${esc(String(r["Submitted At"]).slice(0, 10))}</td>
+    <td>${esc(r.Name)}${r.Flags ? `<div class="fl">⚠ ${esc(r.Flags)}</div>` : ""}</td>
+    <td class="nw hidem">${esc(r["IC / Passport"])}</td>
+    <td>${esc(r.Category)}</td>
+    <td class="hidem">${esc(r.ELP)}</td>
+    <td class="hidem">${esc(r.Company)}</td>
+    <td><span class="pill ${pillCls(r.Status)}">${esc(r.Status)}</span></td></tr>`).join("")
+    : `<tr><td colspan="8" class="empty">${DATA.length ? "No applications match these filters." : "No applications yet. Share the form link with applicants."}</td></tr>`;
+}
+$("#rows").addEventListener("click", e => { const tr = e.target.closest("tr[data-ref]"); if (tr) openDetail(tr.dataset.ref); });
+
+// detail drawer
+const GROUPS = [
+  ["A · Examination category", ["Category", "ELP", "Prev Exam Date", "Prev Exam Category", "Prev Exam Location"]],
+  ["B · Candidate information", ["Name", "IC / Passport", "Nationality", "Date of Birth", "Birth State", "Birth Country", "Address", "Postcode", "State", "Country", "Phone", "Email", "Company", "Position", "Company Address", "Company Postcode", "Company State", "Company Country"]],
+  ["C · Qualification", ["Professional Certificate", "Qualifications", "SPM Year", "SPM BM", "SPM English", "SPM Maths", "SPM Add Maths", "SPM Science", "SPM History", "SPM Islamic/Moral", "SPM Technical", "SPM Technical Subject"]],
+  ["D · Working experience", ["Experience"]]
+];
+function docLinks(s) {
+  return String(s || "").split("\n").filter(Boolean).map(line => {
+    const i = line.lastIndexOf(": https://");
+    if (i < 0) return esc(line);
+    const label = line.slice(0, i), url = line.slice(i + 2);
+    return url.startsWith("https://") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(line);
+  }).join("<br>") || "—";
+}
+function openDetail(ref) {
+  const r = DATA.find(x => x["Ref No"] === ref); if (!r) return;
+  const dl = keys => `<dl>${keys.map(k => `<dt>${esc(k)}</dt><dd>${esc(r[k]) || "—"}</dd>`).join("")}</dl>`;
+  const folder = String(r["Documents Folder"] || "");
+  $("#drawer").innerHTML = `<div class="dh"><h2>${esc(r["Ref No"])} · ${esc(r.Name)}</h2>
+      <button id="prt">Print</button><button id="cls" aria-label="Close">Close</button></div>
+    <div class="dsec"><dl><dt>Submitted</dt><dd>${esc(String(r["Submitted At"]).replace("T", " "))}</dd>
+      <dt>Status</dt><dd><span class="pill ${pillCls(r.Status)}">${esc(r.Status)}</span></dd>
+      ${r.Flags ? `<dt>Flags</dt><dd class="fl" style="font-size:14px">⚠ ${esc(r.Flags)}</dd>` : ""}</dl></div>
+    ${GROUPS.map(([t, keys]) => `<div class="dsec"><h3>${t}</h3>${dl(keys)}</div>`).join("")}
+    <div class="dsec"><h3>E · Documents</h3><p style="margin:0;font-size:14px">${docLinks(r.Documents)}</p>
+      ${folder.startsWith("https://") ? `<p style="margin:10px 0 0;font-size:14px"><a href="${esc(folder)}" target="_blank" rel="noopener">Open documents folder</a></p>` : ""}</div>
+    <div class="dsec secF"><h3>F · Office use</h3>
+      <div class="grid">
+        <label class="f">Status<select id="uStatus">${window.STATUSES.map(s => `<option ${s === r.Status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+        <label class="f">Interviewed by<input id="uInt" maxlength="80" value="${esc(r["Interviewed By"])}"></label>
+        <label class="f">Checked by<input id="uChk" maxlength="80" value="${esc(r["Checked By"])}"></label>
+        <label class="f full">Notes<textarea id="uNotes" maxlength="2000">${esc(r["Staff Notes"])}</textarea></label>
+      </div>
+      <p class="note">Approved applications are sent to the BPI department for the offer letter.
+        ${r["Updated By"] ? ` Last updated by ${esc(r["Updated By"])} on ${esc(String(r["Updated At"]).replace("T", " "))}.` : ""}</p>
+      <div class="submitbar"><button class="btn pri" id="save">Save</button><span class="progress" id="saveMsg"></span></div>
+    </div>`;
+  $("#drawer").classList.remove("hide"); $("#dim").classList.remove("hide");
+  $("#cls").addEventListener("click", closeDetail);
+  $("#prt").addEventListener("click", () => { try { window.print() } catch (e) {} });
+  $("#save").addEventListener("click", async () => {
+    const b = $("#save"); b.disabled = true; $("#saveMsg").textContent = "Saving…";
+    const body = { action: "update", key: KEY, ref, staffName: STAFF, status: $("#uStatus").value,
+      interviewedBy: $("#uInt").value.trim(), checkedBy: $("#uChk").value.trim(), notes: $("#uNotes").value.trim() };
+    try {
+      const res = await fetch(C.SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+      const out = await res.json(); if (!out.ok) throw new Error(out.error);
+      Object.assign(r, { Status: body.status, "Interviewed By": body.interviewedBy, "Checked By": body.checkedBy, "Staff Notes": body.notes, "Updated By": STAFF });
+      $("#saveMsg").textContent = "Saved."; render();
+    } catch (err) { $("#saveMsg").textContent = "Could not save: " + err.message; }
+    finally { b.disabled = false; }
+  });
+}
+function closeDetail() { $("#drawer").classList.add("hide"); $("#dim").classList.add("hide"); }
+$("#dim").addEventListener("click", closeDetail);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
+
+// CSV export of the current filter
+$("#export").addEventListener("click", () => {
+  const rows = filtered(); if (!rows.length) return;
+  const keys = Object.keys(rows[0]);
+  const cell = v => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const csv = "﻿" + [keys.map(cell).join(","), ...rows.map(r => keys.map(k => cell(r[k])).join(","))].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "part66-cat-a-applications-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+// resume session
+KEY = ss.get("p66k") || ""; STAFF = ss.get("p66n") || "";
+if (KEY) load().then(show).catch(() => ss.del("p66k"));
+}
+</script>
+</body>
+</html>

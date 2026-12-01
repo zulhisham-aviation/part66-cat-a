@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 66 Cat A Application</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><div class="org" id="orgName">ADTEC JTM Kampus Shah Alam</div><div class="sub">CAAM Approved Maintenance Training Organisation</div></div>
+  <div class="grow"></div>
+  <a class="lnk" href="dashboard.html">Staff login</a>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1 id="formTitle">CAAM Part 66 Module Examination Registration</h1>
+    <p id="formSub">Category A · Part-Time</p>
+    <div class="ref" id="formRef"></div>
+    <p>Fill in every section. Write your name and address in CAPITAL LETTERS exactly as on your identification card. Fields marked <span style="color:var(--bad)">*</span> are required.</p>
+  </div>
+
+  <form id="appForm" novalidate>
+  <!-- A -->
+  <section class="sec"><div class="tag"><b>A</b><span>Examination category</span></div><div class="body">
+    <h2>Examination category</h2>
+    <p class="hint">Choose the category you are applying for. <span class="req" style="color:var(--bad)">*</span></p>
+    <div class="cats" id="cats"></div>
+    <div class="grid" style="margin-top:18px">
+      <label class="f">Date of previous examination (if any)<input type="date" name="prevExamDate"></label>
+      <label class="f">Category of previous examination
+        <select name="prevExamCategory"><option value="">— None —</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option></select></label>
+      <label class="f full">Location of previous examination<input class="up" name="prevExamLocation" maxlength="150"></label>
+    </div>
+    <label class="opt" style="margin-top:16px"><input type="checkbox" name="elp" id="elp"> <span><b>English Language Proficiency (ELP)</b> — I am registering for ELP</span></label>
+    <p class="note">ELP is compulsory for candidates who have sat the examination previously, and for candidates with no credit in SPM English.</p>
+    <div class="flag hide" id="elpFlag"></div>
+  </div></section>
+
+  <!-- B -->
+  <section class="sec"><div class="tag"><b>B</b><span>Candidate information</span></div><div class="body">
+    <h2>Candidate information</h2>
+    <p class="hint">Capital letters, according to your identification card.</p>
+    <div class="grid">
+      <label class="f full">Full name <span class="req">*</span><input class="up" name="name" required maxlength="150" autocomplete="name"></label>
+      <label class="f">IC / Passport no. <span class="req">*</span><input class="up" name="icNo" required maxlength="20" placeholder="e.g. 900101-10-1234"></label>
+      <label class="f">Nationality <span class="req">*</span><input class="up" name="nationality" required value="MALAYSIAN" maxlength="50"></label>
+      <label class="f full">Residential address <span class="req">*</span><textarea class="up" name="address" required rows="2" style="min-height:70px" maxlength="300"></textarea></label>
+      <div class="grid three full">
+        <label class="f">Postcode <span class="req">*</span><input name="postcode" required inputmode="numeric" maxlength="10"></label>
+        <label class="f">State <span class="req">*</span><select name="state" required class="stateSel"></select></label>
+        <label class="f">Country <span class="req">*</span><input class="up" name="country" required value="MALAYSIA" maxlength="50"></label>
+      </div>
+      <label class="f">Mobile phone no. <span class="req">*</span><input name="phone" required type="tel" maxlength="20" placeholder="e.g. 012-345 6789" autocomplete="tel"></label>
+      <label class="f">Email address <span class="req">*</span><input name="email" required type="email" maxlength="120" autocomplete="email"></label>
+      <label class="f">Date of birth <span class="req">*</span><input name="dob" required type="date"></label>
+      <div class="grid">
+        <label class="f">Place of birth: state <span class="req">*</span><input class="up" name="birthState" required maxlength="50"></label>
+        <label class="f">Country <span class="req">*</span><input class="up" name="birthCountry" required value="MALAYSIA" maxlength="50"></label>
+      </div>
+      <label class="f">Company / institution<input class="up" name="company" maxlength="150"></label>
+      <label class="f">Position<input class="up" name="position" maxlength="100"></label>
+      <label class="f full">Company address<textarea class="up" name="companyAddress" rows="2" style="min-height:70px" maxlength="300"></textarea></label>
+      <div class="grid three full">
+        <label class="f">Postcode<input name="companyPostcode" inputmode="numeric" maxlength="10"></label>
+        <label class="f">State<select name="companyState" class="stateSel"></select></label>
+        <label class="f">Country<input class="up" name="companyCountry" value="MALAYSIA" maxlength="50"></label>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- C -->
+  <section class="sec"><div class="tag"><b>C</b><span>Candidate qualification</span></div><div class="body">
+    <h2>Academic and professional qualification</h2>
+    <div class="grid" style="margin:12px 0 18px">
+      <label class="f full">Professional certificate<input class="up" name="profCert" maxlength="200" placeholder="e.g. Aircraft Maintenance Technician certificate"></label>
+    </div>
+    <h3 style="font-size:16px;margin-bottom:8px">Degree / Diploma / Certificate</h3>
+    <div id="qualList"></div>
+    <button type="button" class="btn" id="addQual">+ Add qualification</button>
+
+    <h3 style="font-size:16px;margin:24px 0 4px">Sijil Pelajaran Malaysia (SPM)</h3>
+    <p class="hint">Select your grade for each subject. Leave blank if not taken.</p>
+    <div class="grid" style="margin-bottom:14px"><label class="f">SPM year<input name="spmYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2015"></label></div>
+    <div class="spm" id="spm"></div>
+    <div class="grid" style="margin-top:12px"><label class="f full">Technical subject name (if any)<input class="up" name="spmTechSubject" maxlength="100"></label></div>
+  </div></section>
+
+  <!-- D -->
+  <section class="sec"><div class="tag"><b>D</b><span>Working experience record</span></div><div class="body">
+    <h2>Working experience / courses</h2>
+    <p class="hint">For each job or course, state the position held, the employer's name and address, the type of responsibility, the work performed and courses passed.</p>
+    <div id="expList"></div>
+    <button type="button" class="btn" id="addExp">+ Add experience / course</button>
+  </div></section>
+
+  <!-- E -->
+  <section class="sec"><div class="tag"><b>E</b><span>Documents &amp; declaration</span></div><div class="body">
+    <h2>Supporting documents</h2>
+    <p class="hint">PDF, JPG or PNG, up to <span id="maxMb">4</span> MB each. All copies must be certified by an Officer or Supervisor.</p>
+    <div class="docs" id="docs"></div>
+
+    <h2 style="margin-top:26px">Declaration</h2>
+    <div class="decl">I declare that:
+      <ol><li>The statement given above is true.</li>
+      <li>ADTEC Shah Alam (on behalf of CAAM) reserves the right to reject the application if the information above is found to be false, incomplete or not accompanied by compulsory documents and details.</li></ol>
+    </div>
+    <label class="check"><input type="checkbox" name="declare" id="declare"> <span>I agree to the declaration above <span class="req" style="color:var(--bad)">*</span></span></label>
+    <label class="check"><input type="checkbox" name="pdpa" id="pdpa"> <span>I consent to ADTEC JTM Kampus Shah Alam processing my personal data for this application under the Personal Data Protection Act 2010. <span style="color:var(--bad)">*</span></span></label>
+  </div></section>
+
+  <div class="submitbar">
+    <button type="submit" class="btn pri" id="submitBtn" style="min-width:200px">Submit application</button>
+    <span class="progress" id="progress"></span>
+  </div>
+  <p class="err-msg" id="formErr" role="alert"></p>
+  </form>
+
+  <div class="done hide" id="done">
+    <h2>Application received</h2>
+    <p>Your registration / application number:</p>
+    <div class="no" id="refNo"></div>
+    <p style="max-width:560px;color:var(--mute)">Please keep this number for reference. A copy has been sent to your email. The ADTEC Shah Alam team will review your application and contact you.</p>
+    <p id="contact" style="font-size:14px;color:var(--mute)"></p>
+    <button class="btn" onclick="location.reload()">Submit another application</button>
+  </div>
+</main>
+
+<script>
+{
+const C = window.APP_CONFIG;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("#orgName").textContent = C.ORG_NAME;
+$("#formTitle").textContent = C.FORM_TITLE;
+$("#formSub").textContent = C.FORM_SUB;
+$("#formRef").textContent = C.FORM_REF;
+$("#maxMb").textContent = C.MAX_FILE_MB;
+$("#contact").textContent = `Enquiries: ${C.CONTACT_EMAIL} · ${C.CONTACT_PHONE}`;
+
+// Section A
+$("#cats").innerHTML = Object.entries(window.CATEGORIES).map(([k, v]) =>
+  `<label class="opt"><input type="radio" name="category" value="${k}" required> <span>${esc(v)}</span></label>`).join("");
+
+// States
+document.querySelectorAll(".stateSel").forEach(s => {
+  s.innerHTML = `<option value="">— Select —</option>` + window.MALAYSIAN_STATES.map(x => `<option>${esc(x)}</option>`).join("");
+});
+
+// SPM
+$("#spm").innerHTML = window.SPM_SUBJECTS.map(([k, n]) =>
+  `<div class="row"><span>${esc(n)}</span><select name="spm_${k}" aria-label="${esc(n)} grade">${window.SPM_GRADES.map(g => `<option value="${g}">${g || "—"}</option>`).join("")}</select></div>`).join("");
+
+// Repeatable blocks
+const qualTpl = () => `<div class="rep"><button type="button" class="x" aria-label="Remove">Remove</button>
+  <div class="grid">
+    <label class="f">Level<select data-k="level"><option>Degree</option><option>Diploma</option><option>Certificate (SKM / SVM / other)</option><option>Other</option></select></label>
+    <label class="f">University / institute<input class="up" data-k="institution" maxlength="150"></label>
+    <label class="f">Course<input class="up" data-k="course" maxlength="150"></label>
+    <label class="f">Year<input data-k="year" inputmode="numeric" maxlength="4"></label>
+  </div></div>`;
+const expTpl = () => `<div class="rep"><button type="button" class="x" aria-label="Remove">Remove</button>
+  <div class="grid">
+    <label class="f">Position held<input class="up" data-k="position" maxlength="100"></label>
+    <label class="f">Employer / institution<input class="up" data-k="employer" maxlength="150"></label>
+    <label class="f full">Employer address<input class="up" data-k="employerAddress" maxlength="250"></label>
+    <label class="f full">Responsibilities, work performed and courses passed<textarea data-k="details" maxlength="3000" placeholder="e.g. Line maintenance on ATR 72-600 — daily/weekly checks, wheel and brake changes, servicing. Courses: Human Factors, EWIS, ATR 72 Type Familiarisation."></textarea></label>
+    <label class="f">Date of commencement<input type="date" data-k="start"></label>
+    <label class="f">Date of resignation <small style="font-weight:400;color:var(--mute)">(blank = still working)</small><input type="date" data-k="end"></label>
+  </div></div>`;
+function addRep(listSel, tpl) {
+  const d = document.createElement("div"); d.innerHTML = tpl();
+  const el = d.firstElementChild; $(listSel).appendChild(el);
+  el.querySelector(".x").addEventListener("click", () => el.remove());
+}
+$("#addQual").addEventListener("click", () => addRep("#qualList", qualTpl));
+$("#addExp").addEventListener("click", () => addRep("#expList", expTpl));
+addRep("#qualList", qualTpl); addRep("#expList", expTpl);
+
+// Documents
+const DOCS = [
+  ["photo", "Passport-size picture", true, "image/*"],
+  ["ic", "Identification card (both sides)", true, ".pdf,image/*"],
+  ["spm", "SPM result", true, ".pdf,image/*"],
+  ["employer", "Employer support letter", false, ".pdf,image/*"],
+  ["certs", "Diploma / degree / professional certificates", false, ".pdf,image/*"],
+  ["other", "Other supporting document (e.g. previous exam results)", false, ".pdf,image/*"]
+];
+$("#docs").innerHTML = DOCS.map(([k, n, req, acc]) =>
+  `<div class="doc"><b>${esc(n)} ${req ? '<span style="color:var(--bad)">*</span>' : '<small>(if applicable)</small>'}</b>
+   <input type="file" name="file_${k}" accept="${acc}" ${req ? "required" : ""}><small class="fs"></small></div>`).join("");
+
+// ELP auto-flag
+function elpCheck() {
+  const eng = document.querySelector('[name="spm_english"]').value;
+  const prev = document.querySelector('[name="prevExamDate"]').value || document.querySelector('[name="prevExamCategory"]').value;
+  const reasons = [];
+  if (eng && !window.SPM_CREDIT.includes(eng)) reasons.push("no credit in SPM English");
+  if (prev) reasons.push("you have sat the examination previously");
+  const f = $("#elpFlag");
+  if (reasons.length) {
+    f.textContent = `ELP is compulsory for you (${reasons.join(" and ")}). It has been ticked for you.`;
+    f.classList.remove("hide"); $("#elp").checked = true;
+  } else f.classList.add("hide");
+}
+document.querySelector('[name="spm_english"]').addEventListener("change", elpCheck);
+document.querySelector('[name="prevExamDate"]').addEventListener("change", elpCheck);
+document.querySelector('[name="prevExamCategory"]').addEventListener("change", elpCheck);
+
+// Draft save (this browser only)
+const DKEY = "p66a_draft";
+const form = $("#appForm");
+function saveDraft() {
+  try {
+    const o = {};
+    form.querySelectorAll("input:not([type=file]):not([type=radio]):not([type=checkbox]),select,textarea").forEach(e => { if (e.name) o[e.name] = e.value; });
+    const c = form.querySelector('[name="category"]:checked'); if (c) o.category = c.value;
+    localStorage.setItem(DKEY, JSON.stringify(o));
+  } catch (e) {}
+}
+try {
+  const d = JSON.parse(localStorage.getItem(DKEY) || "null");
+  if (d) for (const [k, v] of Object.entries(d)) {
+    if (k === "category") { const r = form.querySelector(`[name="category"][value="${CSS.escape(v)}"]`); if (r) r.checked = true; }
+    else { const e = form.elements[k]; if (e && e.tagName) e.value = v; }
+  }
+} catch (e) {}
+form.addEventListener("input", () => { clearTimeout(saveDraft.t); saveDraft.t = setTimeout(saveDraft, 600); });
+
+// File size display
+form.addEventListener("change", e => {
+  if (e.target.type !== "file") return;
+  const f = e.target.files[0], s = e.target.parentElement.querySelector(".fs");
+  if (!f) { s.textContent = ""; return; }
+  const mb = f.size / 1048576;
+  s.textContent = `${f.name} · ${mb.toFixed(2)} MB` + (mb > C.MAX_FILE_MB ? ` — too large (max ${C.MAX_FILE_MB} MB)` : "");
+  s.style.color = mb > C.MAX_FILE_MB ? "var(--bad)" : "";
+});
+
+const readFile = f => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok({ name: f.name, type: f.type || "application/octet-stream", data: String(r.result).split(",")[1] });
+  r.onerror = () => no(new Error("Could not read " + f.name));
+  r.readAsDataURL(f);
+});
+const up = v => String(v || "").trim().toUpperCase();
+const val = n => (form.elements[n]?.value || "").trim();
+
+function validate() {
+  form.querySelectorAll(".invalid").forEach(e => e.classList.remove("invalid"));
+  const bad = [];
+  if (!form.querySelector('[name="category"]:checked')) bad.push($("#cats"));
+  form.querySelectorAll("[required]").forEach(e => {
+    if (e.type === "radio") return;
+    if (e.type === "file" ? !e.files.length : !e.value.trim()) bad.push(e);
+    else if (e.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value)) bad.push(e);
+  });
+  form.querySelectorAll('input[type=file]').forEach(e => { const f = e.files[0]; if (f && f.size > C.MAX_FILE_MB * 1048576) bad.push(e); });
+  if (!$("#declare").checked) bad.push($("#declare"));
+  if (!$("#pdpa").checked) bad.push($("#pdpa"));
+  bad.forEach(e => e.classList.add("invalid"));
+  return bad;
+}
+
+form.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("#formErr").textContent = "";
+  const bad = validate();
+  if (bad.length) {
+    $("#formErr").textContent = `Please complete the ${bad.length} highlighted item${bad.length > 1 ? "s" : ""}.`;
+    bad[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  if (!C.SCRIPT_URL || C.SCRIPT_URL.startsWith("PASTE")) { $("#formErr").textContent = "This form is not connected yet: set SCRIPT_URL in config.js."; return; }
+
+  const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Submitting…";
+  try {
+    $("#progress").textContent = "Preparing documents…";
+    const files = [];
+    for (const [k, n] of DOCS) {
+      const f = form.elements["file_" + k].files[0];
+      if (f) files.push({ label: n, ...(await readFile(f)) });
+    }
+    const spm = {};
+    window.SPM_SUBJECTS.forEach(([k]) => spm[k] = val("spm_" + k));
+    const rows = (sel) => [...document.querySelectorAll(sel + " .rep")].map(r => {
+      const o = {}; r.querySelectorAll("[data-k]").forEach(e => o[e.dataset.k] = e.classList.contains("up") ? up(e.value) : e.value.trim()); return o;
+    }).filter(o => Object.values(o).some(v => v && v !== "Degree"));
+
+    const data = {
+      category: form.querySelector('[name="category"]:checked').value,
+      elp: $("#elp").checked ? "YES" : "NO",
+      prevExamDate: val("prevExamDate"), prevExamCategory: val("prevExamCategory"), prevExamLocation: up(val("prevExamLocation")),
+      name: up(val("name")), icNo: up(val("icNo")), nationality: up(val("nationality")),
+      address: up(val("address")), postcode: val("postcode"), state: val("state"), country: up(val("country")),
+      phone: val("phone"), email: val("email").toLowerCase(), dob: val("dob"),
+      birthState: up(val("birthState")), birthCountry: up(val("birthCountry")),
+      company: up(val("company")), position: up(val("position")),
+      companyAddress: up(val("companyAddress")), companyPostcode: val("companyPostcode"), companyState: val("companyState"), companyCountry: up(val("companyCountry")),
+      profCert: up(val("profCert")), qualifications: rows("#qualList"),
+      spmYear: val("spmYear"), spm, spmTechSubject: up(val("spmTechSubject")),
+      experience: rows("#expList")
+    };
+    $("#progress").textContent = "Uploading — please keep this page open…";
+    const res = await fetch(C.SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },  // avoids CORS preflight
+      body: JSON.stringify({ action: "submit", data, files })
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || "Submission failed");
+    try { localStorage.removeItem(DKEY); } catch (e) {}
+    form.classList.add("hide"); $("#done").classList.remove("hide");
+    $("#refNo").textContent = out.ref;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (e) {
+    $("#formErr").textContent = "Sorry, the application could not be submitted: " + e.message + ". Please try again, or contact " + C.CONTACT_EMAIL + ".";
+  } finally {
+    btn.disabled = false; btn.textContent = "Submit application"; $("#progress").textContent = "";
+  }
+});
+}
+</script>
+</body>
+</html>
