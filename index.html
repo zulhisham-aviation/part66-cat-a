@@ -36,9 +36,6 @@
         <select name="prevExamCategory"><option value="">— None —</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option></select></label>
       <label class="f full">Location of previous examination<input class="up" name="prevExamLocation" maxlength="150"></label>
     </div>
-    <label class="opt" style="margin-top:16px"><input type="checkbox" name="elp" id="elp"> <span><b>English Language Proficiency (ELP)</b> — I am registering for ELP</span></label>
-    <p class="note">ELP is compulsory for candidates who have sat the examination previously, and for candidates with no credit in SPM English.</p>
-    <div class="flag hide" id="elpFlag"></div>
   </div></section>
 
   <!-- B -->
@@ -195,23 +192,6 @@ $("#docs").innerHTML = DOCS.map(([k, n, req, acc]) =>
   `<div class="doc"><b>${esc(n)} ${req ? '<span style="color:var(--bad)">*</span>' : '<small>(if applicable)</small>'}</b>
    <input type="file" name="file_${k}" accept="${acc}" ${req ? "required" : ""}><small class="fs"></small></div>`).join("");
 
-// ELP auto-flag
-function elpCheck() {
-  const eng = document.querySelector('[name="spm_english"]').value;
-  const prev = document.querySelector('[name="prevExamDate"]').value || document.querySelector('[name="prevExamCategory"]').value;
-  const reasons = [];
-  if (eng && !window.SPM_CREDIT.includes(eng)) reasons.push("no credit in SPM English");
-  if (prev) reasons.push("you have sat the examination previously");
-  const f = $("#elpFlag");
-  if (reasons.length) {
-    f.textContent = `ELP is compulsory for you (${reasons.join(" and ")}). It has been ticked for you.`;
-    f.classList.remove("hide"); $("#elp").checked = true;
-  } else f.classList.add("hide");
-}
-document.querySelector('[name="spm_english"]').addEventListener("change", elpCheck);
-document.querySelector('[name="prevExamDate"]').addEventListener("change", elpCheck);
-document.querySelector('[name="prevExamCategory"]').addEventListener("change", elpCheck);
-
 // Draft save (this browser only)
 const DKEY = "p66a_draft";
 const form = $("#appForm");
@@ -294,7 +274,7 @@ form.addEventListener("submit", async ev => {
 
     const data = {
       category: form.querySelector('[name="category"]:checked').value,
-      elp: $("#elp").checked ? "YES" : "NO",
+      elp: ((val("spm_english") && !window.SPM_CREDIT.includes(val("spm_english"))) || val("prevExamDate") || val("prevExamCategory")) ? "YES" : "NO",  // ELP needed (auto)
       prevExamDate: val("prevExamDate"), prevExamCategory: val("prevExamCategory"), prevExamLocation: up(val("prevExamLocation")),
       name: up(val("name")), icNo: up(val("icNo")), nationality: up(val("nationality")),
       address: up(val("address")), postcode: val("postcode"), state: val("state"), country: up(val("country")),

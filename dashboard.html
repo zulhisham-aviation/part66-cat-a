@@ -57,7 +57,37 @@ dt{color:var(--mute)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .secF .grid{gap:12px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.kpis,.panels{grid-template-columns:repeat(2,minmax(0,1fr))}dl{grid-template-columns:1fr}dt{font-weight:600;margin-top:6px}.hidem{display:none}}
-@media print{.top,.head,.kpis,.panels,.tools,.tbl,.dim,.drawer .dh button,.secF .btn{display:none!important}.drawer{position:static;width:100%;box-shadow:none}body{background:#fff}}
+/* printable AMT-CE-04-03 layout */
+#printDoc{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+  body>*:not(#printDoc){display:none!important}
+  body{background:#fff}
+  #printDoc{display:block;font:10pt/1.35 Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.pf-head{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end;margin-bottom:6px}
+.pf-head h1{font:700 15pt/1.2 Arial,sans-serif;text-align:center;grid-column:1/-1}
+.pf-head .org{grid-column:1/-1;text-align:center;font-weight:700;font-size:10pt}
+.pf-ref{border:1px solid #000;display:flex;font-size:8.5pt}.pf-ref span{padding:2px 6px;border-left:1px solid #000}.pf-ref span:first-child{border:0}
+.pf-note{text-align:center;font-weight:700;font-size:8.5pt;margin:6px 0}
+.pf-sec{display:grid;grid-template-columns:24mm 1fr;border:1px solid #000;margin-bottom:4mm;break-inside:avoid}
+.pf-sec>.l{background:#ddd8c4;border-right:1px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:8pt;padding:4px}
+.pf-sec>.l b{font-size:18pt}
+.pf-sec>.r{padding:6px 8px}
+.pf-row{display:grid;grid-template-columns:38mm 1fr;gap:4px;margin:3px 0}
+.pf-row2{display:grid;grid-template-columns:38mm 1fr 30mm 1fr;gap:4px;margin:3px 0}
+.pf-v{border-bottom:1px solid #000;min-height:14px;padding:0 3px;font-weight:600;white-space:pre-wrap}
+.pf-box{display:inline-flex;width:15px;height:15px;border:1px solid #000;align-items:center;justify-content:center;font-weight:700;margin-right:6px;vertical-align:middle;font-size:10pt}
+.pf-cats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.pf-small{font-size:8pt;font-style:italic}
+.pf-t{width:100%;border-collapse:collapse;font-size:9pt}
+.pf-t th,.pf-t td{border:1px solid #000;padding:3px 5px;vertical-align:top;text-align:left}
+.pf-t th{background:#ddd8c4;text-align:center;font-size:8.5pt}
+.pf-spm{display:grid;grid-template-columns:1fr 12mm 1fr 12mm;gap:3px 6px;align-items:center;margin-top:4px}
+.pf-spm .g{border:1px solid #000;text-align:center;font-weight:700;min-height:16px}
+.pf-sign{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-top:10mm}
+.pf-sign div{border-top:1px solid #000;padding-top:2px;font-size:8.5pt}
+.pf-break{break-before:page}
 </style>
 </head>
 <body>
@@ -106,6 +136,7 @@ dt{color:var(--mute)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 <div class="dim hide" id="dim"></div>
 <aside class="drawer hide" id="drawer" aria-modal="true" role="dialog"></aside>
+<div id="printDoc"></div>
 
 <script>
 {
@@ -235,7 +266,7 @@ function openDetail(ref) {
     </div>`;
   $("#drawer").classList.remove("hide"); $("#dim").classList.remove("hide");
   $("#cls").addEventListener("click", closeDetail);
-  $("#prt").addEventListener("click", () => { try { window.print() } catch (e) {} });
+  $("#prt").addEventListener("click", () => { buildPrint(r); try { window.print() } catch (e) {} });
   $("#save").addEventListener("click", async () => {
     const b = $("#save"); b.disabled = true; $("#saveMsg").textContent = "Saving…";
     const body = { action: "update", key: KEY, ref, staffName: STAFF, status: $("#uStatus").value,
@@ -248,6 +279,101 @@ function openDetail(ref) {
     } catch (err) { $("#saveMsg").textContent = "Could not save: " + err.message; }
     finally { b.disabled = false; }
   });
+}
+// ---- print in AMT-CE-04-03 layout ----
+function buildPrint(r) {
+  const v = k => esc(r[k] || "");
+  const tick = on => `<span class="pf-box">${on ? "&#10003;" : ""}</span>`;
+  const fmtD = d => { const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : esc(d || ""); };
+  const docs = String(r.Documents || "");
+  const has = label => docs.includes(label);
+  // qualifications: "level | institution | course | year" per line
+  const quals = String(r.Qualifications || "").split("\n").filter(Boolean).map(l => {
+    const p = l.split(" | ");
+    const yr = /^\d{4}$/.test(p[p.length - 1]) ? p.pop() : "";
+    return `<tr><td>${esc(p[0] || "")}</td><td>${esc(p[1] || "")}</td><td>${esc(p.slice(2).join(" | "))}</td><td>${esc(yr)}</td></tr>`;
+  }).join("");
+  // experience: "position | employer | address | start to end | details" blocks
+  const exps = String(r.Experience || "").split("\n\n").filter(Boolean).map(b => {
+    const p = b.split(" | ");
+    const i = p.findIndex(x => /^(\d{4}-\d{2}-\d{2}|\?) to (\d{4}-\d{2}-\d{2}|present)$/.test(x));
+    const head = i >= 0 ? p.slice(0, i) : p;
+    const dur = i >= 0 ? p[i].split(" to ") : ["", ""];
+    const det = i >= 0 ? p.slice(i + 1).join(" | ") : "";
+    return `<tr><td><b>${esc(head.join(" — "))}</b>${det ? "<br>" + esc(det) : ""}</td>
+      <td style="white-space:nowrap">${dur[0] === "?" ? "" : fmtD(dur[0])}<br>to<br>${dur[1] === "present" ? "Present" : fmtD(dur[1])}</td></tr>`;
+  }).join("");
+  const spm = [["BAHASA MALAYSIA", "SPM BM"], ["PHYSICS / SCIENCE / CHEMISTRY", "SPM Science"], ["ENGLISH", "SPM English"], ["HISTORY", "SPM History"],
+               ["MATHEMATICS", "SPM Maths"], ["ISLAMIC STUDIES / MORAL", "SPM Islamic/Moral"], ["ADD. MATHEMATICS", "SPM Add Maths"], ["ANY TECHNICAL SUBJECT", "SPM Technical"]];
+  const st = r.Status;
+  $("#printDoc").innerHTML = `
+  <div class="pf-head"><div class="org">${esc(C.ORG_NAME.toUpperCase())}</div>
+    <h1>CAAM PART 66 MODULE EXAMINATION<br>REGISTRATION FORM</h1>
+    <div><b>REGISTRATION / APPLICATION NO. :</b> ${v("Ref No")}<br><span style="font-size:8pt">Submitted online: ${esc(String(r["Submitted At"]).replace("T", " "))}</span></div>
+    <div class="pf-ref"><span>AMT-CE-04-03</span><span>Rev : 4</span><span>DATE : 01.03.2026</span></div></div>
+  <div class="pf-note">Please indicate &#10003; where necessary. Use CAPITAL LETTERS.</div>
+
+  <div class="pf-sec"><div class="l"><b>A</b>EXAMINATION CATEGORY</div><div class="r">
+    <div class="pf-cats">
+      <div>${tick(r.Category === "A1")}CATEGORY A1 - AEROPLANES TURBINE</div>
+      <div><b>DATE OF PREVIOUS EXAMINATION:</b> ${fmtD(r["Prev Exam Date"])} ${r["Prev Exam Category"] ? "(CAT " + v("Prev Exam Category") + ")" : ""}</div>
+      <div>${tick(r.Category === "A2")}CATEGORY A2 - AEROPLANES PISTON</div>
+      <div><b>LOCATION OF PREVIOUS EXAMINATION:</b> ${v("Prev Exam Location")}</div>
+      <div>${tick(r.Category === "A3")}CATEGORY A3 - HELICOPTERS TURBINE</div><div></div>
+      <div>${tick(r.Category === "A4")}CATEGORY A4 - HELICOPTERS PISTON</div><div></div>
+      <div>${tick(r.ELP === "YES")}ENGLISH LANGUAGE PROFICIENCY (ELP)</div>
+    </div>
+    <div class="pf-small" style="margin-top:4px">*** ELP is compulsory for candidates who have sat the examination previously, or with no credit in SPM English.</div>
+  </div></div>
+
+  <div class="pf-sec"><div class="l"><b>B</b>CANDIDATE INFORMATION</div><div class="r">
+    <div class="pf-row"><span>NAME</span><span class="pf-v">${v("Name")}</span></div>
+    <div class="pf-row2"><span>IC / PASSPORT NO.</span><span class="pf-v">${v("IC / Passport")}</span><span>NATIONALITY</span><span class="pf-v">${v("Nationality")}</span></div>
+    <div class="pf-row"><span>RESIDENTIAL ADDRESS</span><span class="pf-v">${v("Address")}</span></div>
+    <div class="pf-row"><span></span><span class="pf-v">POSTCODE: ${v("Postcode")} &nbsp; STATE: ${esc(String(r.State || "").toUpperCase())} &nbsp; COUNTRY: ${v("Country")}</span></div>
+    <div class="pf-row2"><span>MOBILE PHONE NO.</span><span class="pf-v">${v("Phone")}</span><span>EMAIL ADDRESS</span><span class="pf-v">${v("Email")}</span></div>
+    <div class="pf-row2"><span>DATE OF BIRTH</span><span class="pf-v">${fmtD(r["Date of Birth"])}</span><span>PLACE OF BIRTH</span><span class="pf-v">${v("Birth State")}, ${v("Birth Country")}</span></div>
+    <div class="pf-row2"><span>COMPANY / INSTITUTION</span><span class="pf-v">${v("Company")}</span><span>POSITION</span><span class="pf-v">${v("Position")}</span></div>
+    <div class="pf-row"><span>ADDRESS</span><span class="pf-v">${v("Company Address")}</span></div>
+    <div class="pf-row"><span></span><span class="pf-v">POSTCODE: ${v("Company Postcode")} &nbsp; STATE: ${esc(String(r["Company State"] || "").toUpperCase())} &nbsp; COUNTRY: ${v("Company Country")}</span></div>
+  </div></div>
+
+  <div class="pf-sec"><div class="l"><b>C</b>CANDIDATE QUALIFICATION</div><div class="r">
+    <div class="pf-row"><span>PROFESSIONAL CERTIFICATE</span><span class="pf-v">${v("Professional Certificate")}</span></div>
+    <table class="pf-t" style="margin:6px 0"><thead><tr><th>DEGREE / DIPLOMA</th><th>UNIVERSITY / INSTITUTE</th><th>COURSE</th><th style="width:16mm">YEAR</th></tr></thead>
+      <tbody>${quals || '<tr><td style="height:18px"></td><td></td><td></td><td></td></tr>'}</tbody></table>
+    <b style="font-size:9pt">SIJIL PELAJARAN MALAYSIA (SPM)${r["SPM Year"] ? " — YEAR " + v("SPM Year") : ""}</b>
+    <div class="pf-spm">${spm.map(([n, k]) => `<span>${n}</span><span class="g">${v(k)}</span>`).join("")}</div>
+    <div class="pf-row" style="margin-top:4px"><span class="pf-small">Technical subject</span><span class="pf-v">${v("SPM Technical Subject")}</span></div>
+  </div></div>
+
+  <div class="pf-sec pf-break"><div class="l"><b>D</b>WORKING EXPERIENCE RECORD</div><div class="r">
+    <table class="pf-t"><thead><tr><th>EXPERIENCE / COURSE</th><th style="width:28mm">DURATION</th></tr></thead>
+      <tbody>${exps || '<tr><td style="height:60px"></td><td></td></tr>'}</tbody></table>
+  </div></div>
+
+  <div class="pf-sec"><div class="l"><b>E</b>DECLARATION</div><div class="r">
+    <div class="pf-cats">
+      <div>${tick(has("Passport-size picture"))}1 COPY OF PASSPORT SIZE PICTURE</div>
+      <div>${tick(has("Employer support letter"))}EMPLOYER SUPPORT LETTER (IF APPLICABLE)</div>
+      <div>${tick(has("Identification card"))}1 COPY IDENTIFICATION CARD</div>
+      <div>${tick(has("SPM result"))}1 COPY SPM RESULT</div>
+    </div>
+    <p class="pf-small">Documents submitted online and kept in the application's Google Drive folder.</p>
+    <b>DECLARATION:</b> I declare that:<br>
+    i. The statement given above is true.<br>
+    ii. ADTEC Shah Alam (on behalf of CAAM) reserves the right to reject the application if the information above is found to be false, incomplete or not accompanied by compulsory documents and details.
+    <p style="margin:4px 0 0">&#10003; Declaration and PDPA consent accepted online by the applicant on ${fmtD(r["Submitted At"])}.</p>
+    <div class="pf-sign"><div>Signature of Applicant</div><div>Date</div></div>
+  </div></div>
+
+  <div class="pf-sec"><div class="l"><b>F</b>OFFICE USE</div><div class="r">
+    <div class="pf-cats"><div>${tick(st === "Approved")}Approved</div><div>${tick(st === "Not Approved")}Not Approved</div></div>
+    <div class="pf-row2" style="margin-top:6px"><span>Interviewed by:</span><span class="pf-v">${v("Interviewed By")}</span><span>Checked by:</span><span class="pf-v">${v("Checked By")}</span></div>
+    ${r["Staff Notes"] ? `<div class="pf-row"><span>Notes:</span><span class="pf-v">${v("Staff Notes")}</span></div>` : ""}
+    <div class="pf-sign"><div>Signature (Interviewer)</div><div>Signature (Checked by)</div></div>
+    <p class="pf-small" style="margin-top:6px">* Approved application forms will be sent to the BPI department for the process of issuing the OFFER letter.</p>
+  </div></div>`;
 }
 function closeDetail() { $("#drawer").classList.add("hide"); $("#dim").classList.add("hide"); }
 $("#dim").addEventListener("click", closeDetail);
