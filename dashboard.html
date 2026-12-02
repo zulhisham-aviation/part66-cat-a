@@ -66,8 +66,9 @@ dt{color:var(--mute)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
   #printDoc{display:block;font:10pt/1.35 Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .pf-head{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end;margin-bottom:6px}
-.pf-head h1{font:700 15pt/1.2 Arial,sans-serif;text-align:center;grid-column:1/-1}
-.pf-head .org{grid-column:1/-1;text-align:center;font-weight:700;font-size:10pt}
+.pf-logos{display:grid;grid-template-columns:32mm 1fr 32mm;align-items:center;gap:4mm;margin-bottom:4mm}
+.pf-logos h1{font:700 15pt/1.2 Arial,sans-serif;text-align:center;margin:0}
+.pf-logos .pj{height:22mm;justify-self:start}.pf-logos .pa{width:32mm;justify-self:end}
 .pf-ref{border:1px solid #000;display:flex;font-size:8.5pt}.pf-ref span{padding:2px 6px;border-left:1px solid #000}.pf-ref span:first-child{border:0}
 .pf-note{text-align:center;font-weight:700;font-size:8.5pt;margin:6px 0}
 .pf-sec{display:grid;grid-template-columns:24mm 1fr;border:1px solid #000;margin-bottom:4mm;break-inside:avoid}
@@ -266,7 +267,11 @@ function openDetail(ref) {
     </div>`;
   $("#drawer").classList.remove("hide"); $("#dim").classList.remove("hide");
   $("#cls").addEventListener("click", closeDetail);
-  $("#prt").addEventListener("click", () => { buildPrint(r); try { window.print() } catch (e) {} });
+  $("#prt").addEventListener("click", async () => {
+    buildPrint(r);
+    await Promise.all([...document.querySelectorAll("#printDoc img")].map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })));
+    try { window.print() } catch (e) {}
+  });
   $("#save").addEventListener("click", async () => {
     const b = $("#save"); b.disabled = true; $("#saveMsg").textContent = "Saving…";
     const body = { action: "update", key: KEY, ref, staffName: STAFF, status: $("#uStatus").value,
@@ -307,8 +312,8 @@ function buildPrint(r) {
                ["MATHEMATICS", "SPM Maths"], ["ISLAMIC STUDIES / MORAL", "SPM Islamic/Moral"], ["ADD. MATHEMATICS", "SPM Add Maths"], ["ANY TECHNICAL SUBJECT", "SPM Technical"]];
   const st = r.Status;
   $("#printDoc").innerHTML = `
-  <div class="pf-head"><div class="org">${esc(C.ORG_NAME.toUpperCase())}</div>
-    <h1>CAAM PART 66 MODULE EXAMINATION<br>REGISTRATION FORM</h1>
+  <div class="pf-logos"><img src="img/jata-negara.png" alt="" class="pj"><h1>CAAM PART 66 MODULE EXAMINATION<br>REGISTRATION FORM</h1><img src="img/adtec-shah-alam.jpg" alt="" class="pa"></div>
+  <div class="pf-head">
     <div><b>REGISTRATION / APPLICATION NO. :</b> ${v("Ref No")}<br><span style="font-size:8pt">Submitted online: ${esc(String(r["Submitted At"]).replace("T", " "))}</span></div>
     <div class="pf-ref"><span>AMT-CE-04-03</span><span>Rev : 4</span><span>DATE : 01.03.2026</span></div></div>
   <div class="pf-note">Please indicate &#10003; where necessary. Use CAPITAL LETTERS.</div>
